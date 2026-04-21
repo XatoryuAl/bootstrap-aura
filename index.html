@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura — Personal Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --aura-bg: #0b0d14;
+      --aura-surface: #13162199;
+      --aura-border: rgba(255,255,255,0.07);
+      --aura-accent: #7c6bff;
+      --aura-accent2: #36d9c4;
+      --aura-text: #e8eaf6;
+      --aura-muted: #7b7fa8;
+      --aura-glow: 0 0 40px rgba(124,107,255,0.18);
+      --font-main: 'Sora', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--aura-bg);
+      color: var(--aura-text);
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── MESH BLOBS ── */
+    .mesh-blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob-1 { width: 500px; height: 500px; background: radial-gradient(circle, #7c6bff, transparent); top: -150px; right: -100px; }
+    .blob-2 { width: 400px; height: 400px; background: radial-gradient(circle, #36d9c4, transparent); bottom: 200px; left: -100px; }
+    .blob-3 { width: 300px; height: 300px; background: radial-gradient(circle, #ff6b9d, transparent); top: 60%; right: 10%; }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      background: rgba(11,13,20,0.85) !important;
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--aura-border);
+      padding: 1rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .navbar-brand {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--aura-accent) !important;
+      letter-spacing: 1px;
+    }
+    .nav-link {
+      color: var(--aura-muted) !important;
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      transition: color 0.2s;
+    }
+    .nav-link:hover { color: var(--aura-text) !important; }
+    .btn-nav {
+      background: var(--aura-accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.45rem 1.2rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: var(--font-main);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-nav:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(124,107,255,0.4); color: #fff; }
+
+    /* ── SECTIONS ── */
+    section { position: relative; z-index: 1; }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      padding: 6rem 0 4rem;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(124,107,255,0.12);
+      border: 1px solid rgba(124,107,255,0.3);
+      border-radius: 100px;
+      padding: 0.35rem 1rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--aura-accent);
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.5px;
+    }
+    .hero-badge .dot {
+      width: 6px; height: 6px;
+      background: var(--aura-accent2);
+      border-radius: 50%;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.5); }
+    }
+    .hero-title {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      margin-bottom: 1.5rem;
+    }
+    .hero-title .highlight {
+      background: linear-gradient(135deg, var(--aura-accent), var(--aura-accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--aura-muted);
+      line-height: 1.7;
+      max-width: 500px;
+      margin-bottom: 2.5rem;
+    }
+    .btn-primary-aura {
+      background: var(--aura-accent);
+      border: none;
+      border-radius: 10px;
+      padding: 0.75rem 2rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary-aura:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(124,107,255,0.45);
+      color: #fff;
+    }
+    .btn-outline-aura {
+      background: transparent;
+      border: 1px solid var(--aura-border);
+      border-radius: 10px;
+      padding: 0.75rem 2rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--aura-text);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-outline-aura:hover {
+      border-color: rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.04);
+      color: var(--aura-text);
+    }
+    .hero-visual {
+      position: relative;
+    }
+    .hero-card-float {
+      background: rgba(19,22,33,0.8);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--aura-border);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: var(--aura-glow);
+    }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(54,217,196,0.1);
+      border: 1px solid rgba(54,217,196,0.2);
+      border-radius: 100px;
+      padding: 0.4rem 1rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--aura-accent2);
+    }
+    .mini-progress {
+      height: 6px;
+      border-radius: 100px;
+      background: rgba(255,255,255,0.07);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .mini-progress-bar {
+      height: 100%;
+      border-radius: 100px;
+      background: linear-gradient(90deg, var(--aura-accent), var(--aura-accent2));
+    }
+
+    /* ── STATS STRIP ── */
+    #stats {
+      padding: 3rem 0;
+      border-top: 1px solid var(--aura-border);
+      border-bottom: 1px solid var(--aura-border);
+    }
+    .stat-number {
+      font-family: var(--font-mono);
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff, var(--aura-muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { font-size: 0.85rem; color: var(--aura-muted); margin-top: 4px; }
+
+    /* ── FEATURES ── */
+    #features { padding: 5rem 0; }
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--aura-accent);
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+    .feature-card {
+      background: rgba(19,22,33,0.6);
+      border: 1px solid var(--aura-border);
+      border-radius: 18px;
+      padding: 2rem;
+      height: 100%;
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+      cursor: default;
+    }
+    .feature-card:hover {
+      border-color: rgba(124,107,255,0.35);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3), var(--aura-glow);
+    }
+    .feature-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 1.25rem;
+    }
+    .icon-purple { background: rgba(124,107,255,0.12); color: var(--aura-accent); }
+    .icon-teal { background: rgba(54,217,196,0.12); color: var(--aura-accent2); }
+    .icon-pink { background: rgba(255,107,157,0.12); color: #ff6b9d; }
+    .icon-amber { background: rgba(255,193,7,0.12); color: #ffc107; }
+    .feature-card h5 {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 0.6rem;
+      color: var(--aura-text);
+    }
+    .feature-card p {
+      font-size: 0.88rem;
+      color: var(--aura-muted);
+      line-height: 1.65;
+      margin: 0;
+    }
+
+    /* ── DASHBOARD PREVIEW ── */
+    #dashboard { padding: 5rem 0; }
+    .dash-panel {
+      background: rgba(19,22,33,0.75);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--aura-border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .dash-topbar {
+      background: rgba(11,13,20,0.8);
+      border-bottom: 1px solid var(--aura-border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .win-btn {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+    }
+    .win-red { background: #ff5f57; }
+    .win-yellow { background: #febc2e; }
+    .win-green { background: #28c840; }
+    .dash-content { padding: 1.5rem; }
+    .kpi-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--aura-border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      transition: border-color 0.2s;
+    }
+    .kpi-card:hover { border-color: rgba(124,107,255,0.3); }
+    .kpi-label { font-size: 0.78rem; color: var(--aura-muted); font-weight: 600; letter-spacing: 0.5px; }
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+    .kpi-change {
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .up { color: var(--aura-accent2); }
+    .down { color: #ff6b9d; }
+
+    /* BAR CHART */
+    .chart-bar-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 100px;
+      padding: 0 0 8px;
+    }
+    .chart-bar {
+      flex: 1;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(to top, var(--aura-accent), var(--aura-accent2));
+      opacity: 0.7;
+      transition: opacity 0.2s;
+      cursor: pointer;
+    }
+    .chart-bar:hover { opacity: 1; }
+    .chart-bar.active { opacity: 1; background: linear-gradient(to top, #ff6b9d, var(--aura-accent)); }
+
+    /* TABLE */
+    .aura-table { width: 100%; font-size: 0.83rem; }
+    .aura-table th {
+      color: var(--aura-muted);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      padding: 0 0 10px;
+      border-bottom: 1px solid var(--aura-border);
+    }
+    .aura-table td {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--aura-border);
+      color: var(--aura-text);
+      vertical-align: middle;
+    }
+    .aura-table tr:last-child td { border-bottom: none; }
+    .status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 100px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .s-active { background: rgba(54,217,196,0.12); color: var(--aura-accent2); }
+    .s-pending { background: rgba(255,193,7,0.12); color: #ffc107; }
+    .s-done { background: rgba(124,107,255,0.12); color: var(--aura-accent); }
+
+    /* ── PRICING ── */
+    #pricing { padding: 5rem 0; }
+    .price-card {
+      background: rgba(19,22,33,0.6);
+      border: 1px solid var(--aura-border);
+      border-radius: 22px;
+      padding: 2.25rem 2rem;
+      height: 100%;
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+    }
+    .price-card:hover { transform: translateY(-4px); }
+    .price-card.featured {
+      background: linear-gradient(145deg, rgba(124,107,255,0.15), rgba(54,217,196,0.05));
+      border-color: rgba(124,107,255,0.4);
+      box-shadow: 0 0 60px rgba(124,107,255,0.2);
+    }
+    .featured-badge {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, var(--aura-accent), var(--aura-accent2));
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 16px;
+      border-radius: 100px;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+    .plan-name { font-size: 0.8rem; font-weight: 700; color: var(--aura-muted); letter-spacing: 1.5px; text-transform: uppercase; }
+    .plan-price {
+      font-family: var(--font-mono);
+      font-size: 2.8rem;
+      font-weight: 700;
+      line-height: 1;
+      margin: 0.75rem 0;
+    }
+    .plan-price span { font-size: 1rem; color: var(--aura-muted); }
+    .plan-desc { font-size: 0.85rem; color: var(--aura-muted); margin-bottom: 1.5rem; }
+    .plan-feature {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.875rem;
+      color: var(--aura-text);
+      margin-bottom: 0.6rem;
+    }
+    .plan-feature i { color: var(--aura-accent2); font-size: 0.9rem; }
+    .plan-feature.off { color: var(--aura-muted); }
+    .plan-feature.off i { color: var(--aura-muted); }
+
+    /* ── CONTACT ── */
+    #contact { padding: 5rem 0; }
+    .contact-wrap {
+      background: rgba(19,22,33,0.7);
+      border: 1px solid var(--aura-border);
+      border-radius: 24px;
+      padding: 3rem;
+    }
+    .form-control-aura {
+      background: rgba(255,255,255,0.04) !important;
+      border: 1px solid var(--aura-border) !important;
+      border-radius: 10px !important;
+      color: var(--aura-text) !important;
+      font-family: var(--font-main);
+      padding: 0.75rem 1rem;
+      transition: border-color 0.2s;
+    }
+    .form-control-aura:focus {
+      border-color: rgba(124,107,255,0.5) !important;
+      box-shadow: 0 0 0 3px rgba(124,107,255,0.1) !important;
+      outline: none;
+    }
+    .form-control-aura::placeholder { color: var(--aura-muted) !important; }
+    .form-label { font-size: 0.82rem; font-weight: 600; color: var(--aura-muted); margin-bottom: 0.4rem; letter-spacing: 0.3px; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--aura-border);
+      padding: 2.5rem 0;
+      position: relative;
+      z-index: 1;
+    }
+    .footer-brand {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--aura-accent);
+      font-size: 1.1rem;
+    }
+    .footer-link {
+      color: var(--aura-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: color 0.2s;
+    }
+    .footer-link:hover { color: var(--aura-text); }
+    .social-btn {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--aura-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--aura-muted);
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+    }
+    .social-btn:hover {
+      background: rgba(124,107,255,0.12);
+      color: var(--aura-accent);
+    }
+
+    /* ── TOAST ── */
+    .toast-aura {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: rgba(19,22,33,0.95);
+      border: 1px solid rgba(124,107,255,0.4);
+      border-radius: 14px;
+      padding: 1rem 1.5rem;
+      color: var(--aura-text);
+      font-size: 0.88rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+      backdrop-filter: blur(16px);
+    }
+    .toast-aura.show { opacity: 1; transform: translateY(0); }
+    .toast-aura i { color: var(--aura-accent2); }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── THEME TOGGLE ── */
+    .theme-toggle-btn {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--aura-border);
+      border-radius: 8px;
+      width: 36px; height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--aura-muted);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .theme-toggle-btn:hover { background: rgba(255,255,255,0.08); color: var(--aura-text); }
+  </style>
+</head>
+<body>
+
+<!-- MESH BLOBS -->
+<div class="mesh-blob blob-1"></div>
+<div class="mesh-blob blob-2"></div>
+<div class="mesh-blob blob-3"></div>
+
+<!-- TOAST -->
+<div class="toast-aura" id="toast">
+  <i class="bi bi-check-circle-fill"></i>
+  <span id="toast-msg">Pesan berhasil dikirim!</span>
+</div>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="#">⬡ AURA</a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <i class="bi bi-list text-white fs-4"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-1 mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link px-3" href="#features">Fitur</a></li>
+        <li class="nav-item"><a class="nav-link px-3" href="#dashboard">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link px-3" href="#pricing">Harga</a></li>
+        <li class="nav-item"><a class="nav-link px-3" href="#contact">Kontak</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-2 ms-lg-3 mt-2 mt-lg-0">
+        <button class="theme-toggle-btn" id="themeToggle" title="Toggle tema"><i class="bi bi-sun-fill" id="themeIcon"></i></button>
+        <a href="#contact" class="btn btn-nav">Mulai Gratis</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="hero-badge">
+          <span class="dot"></span> Versi 2.0 Tersedia Sekarang
+        </div>
+        <h1 class="hero-title">
+          Kelola Hidupmu<br>Lebih <span class="highlight">Cerdas</span><br>& Teratur
+        </h1>
+        <p class="hero-sub">
+          Platform all-in-one untuk melacak produktivitas, keuangan, dan tujuan hidupmu dalam satu dashboard yang elegan.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="#dashboard" class="btn btn-primary-aura">Lihat Dashboard <i class="bi bi-arrow-right ms-1"></i></a>
+          <a href="#features" class="btn btn-outline-aura"><i class="bi bi-play-circle me-1"></i> Pelajari Lebih</a>
+        </div>
+        <div class="d-flex align-items-center gap-4 mt-4">
+          <div>
+            <div style="display:flex;gap:4px;margin-bottom:4px;">
+              <i class="bi bi-star-fill text-warning" style="font-size:12px;"></i>
+              <i class="bi bi-star-fill text-warning" style="font-size:12px;"></i>
+              <i class="bi bi-star-fill text-warning" style="font-size:12px;"></i>
+              <i class="bi bi-star-fill text-warning" style="font-size:12px;"></i>
+              <i class="bi bi-star-fill text-warning" style="font-size:12px;"></i>
+            </div>
+            <div style="font-size:0.78rem;color:var(--aura-muted);">4.9/5 dari 2.000+ pengguna</div>
+          </div>
+          <div style="width:1px;height:32px;background:var(--aura-border);"></div>
+          <div style="font-size:0.78rem;color:var(--aura-muted);">
+            <span style="color:var(--aura-text);font-weight:700;">100%</span> Gratis 30 hari
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="hero-card-float">
+          <!-- mini dashboard preview -->
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <div style="font-size:0.75rem;color:var(--aura-muted);font-weight:600;">OVERVIEW MINGGUAN</div>
+              <div style="font-weight:700;font-size:1.1rem;">Halo, Budi 👋</div>
+            </div>
+            <span class="stat-pill"><i class="bi bi-arrow-up-short"></i> +12.4%</span>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <div class="kpi-card">
+                <div class="kpi-label">TUGAS SELESAI</div>
+                <div class="kpi-value" style="font-size:1.4rem;">24 / 30</div>
+                <div class="mini-progress"><div class="mini-progress-bar" style="width:80%"></div></div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="kpi-card">
+                <div class="kpi-label">FOKUS HARI INI</div>
+                <div class="kpi-value" style="font-size:1.4rem;">4.5 <small style="font-size:0.8rem;color:var(--aura-muted);">jam</small></div>
+                <div class="mini-progress"><div class="mini-progress-bar" style="width:60%;background:linear-gradient(90deg,#36d9c4,#7c6bff)"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size:0.75rem;color:var(--aura-muted);font-weight:600;margin-bottom:8px;">AKTIVITAS 7 HARI</div>
+          <div class="chart-bar-wrap">
+            <div class="chart-bar" style="height:55%;" title="Sen"></div>
+            <div class="chart-bar" style="height:75%;" title="Sel"></div>
+            <div class="chart-bar" style="height:45%;" title="Rab"></div>
+            <div class="chart-bar" style="height:90%;" title="Kam"></div>
+            <div class="chart-bar active" style="height:65%;" title="Jum"></div>
+            <div class="chart-bar" style="height:30%;" title="Sab"></div>
+            <div class="chart-bar" style="height:20%;" title="Min"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--aura-muted);margin-top:4px;">
+            <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── STATS ── -->
+<section id="stats">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-6 col-md-3 reveal">
+        <div class="stat-number" id="c1">0</div>
+        <div class="stat-label">Pengguna Aktif</div>
+      </div>
+      <div class="col-6 col-md-3 reveal" style="transition-delay:0.1s">
+        <div class="stat-number" id="c2">0</div>
+        <div class="stat-label">Tugas Diselesaikan</div>
+      </div>
+      <div class="col-6 col-md-3 reveal" style="transition-delay:0.2s">
+        <div class="stat-number" id="c3">0</div>
+        <div class="stat-label">Negara Dijangkau</div>
+      </div>
+      <div class="col-6 col-md-3 reveal" style="transition-delay:0.3s">
+        <div class="stat-number" id="c4">0</div>
+        <div class="stat-label">Rating Kepuasan</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section id="features">
+  <div class="container">
+    <div class="text-center mb-5 reveal">
+      <div class="section-label">Fitur Unggulan</div>
+      <h2 class="section-title">Semua yang Kamu<br>Butuhkan, Satu Tempat</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="feature-card">
+          <div class="feature-icon icon-purple"><i class="bi bi-graph-up-arrow"></i></div>
+          <h5>Analitik Cerdas</h5>
+          <p>Visualisasi data produktivitas harian, mingguan, dan bulananmu secara real-time dengan grafik interaktif.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 reveal" style="transition-delay:0.1s">
+        <div class="feature-card">
+          <div class="feature-icon icon-teal"><i class="bi bi-check2-circle"></i></div>
+          <h5>Manajemen Tugas</h5>
+          <p>Atur prioritas dengan sistem Kanban dan pengingat otomatis agar tidak ada deadline yang terlewat.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 reveal" style="transition-delay:0.2s">
+        <div class="feature-card">
+          <div class="feature-icon icon-pink"><i class="bi bi-wallet2"></i></div>
+          <h5>Lacak Keuangan</h5>
+          <p>Monitor pemasukan dan pengeluaran, buat anggaran, dan raih tujuan finansialmu lebih cepat.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 reveal" style="transition-delay:0.3s">
+        <div class="feature-card">
+          <div class="feature-icon icon-amber"><i class="bi bi-stars"></i></div>
+          <h5>AI Personal Coach</h5>
+          <p>Dapatkan saran personal berbasis AI untuk membantu kamu mencapai goals lebih efektif.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── DASHBOARD PREVIEW ── -->
+<section id="dashboard">
+  <div class="container">
+    <div class="row align-items-center g-5 mb-5">
+      <div class="col-lg-5 reveal">
+        <div class="section-label">Live Dashboard</div>
+        <h2 class="section-title">Data Real-Time<br>di Ujung Jarimu</h2>
+        <p style="color:var(--aura-muted);font-size:0.95rem;line-height:1.75;margin-top:1rem;">
+          Dashboard interaktif yang memperlihatkan semua metrik penting hidupmu — produktivitas, keuangan, dan kesehatan — dalam tampilan yang bersih dan intuitif.
+        </p>
+        <div class="d-flex flex-column gap-2 mt-3">
+          <div class="d-flex align-items-center gap-3">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--aura-accent2);flex-shrink:0;"></div>
+            <span style="font-size:0.88rem;">Update otomatis setiap menit</span>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--aura-accent);flex-shrink:0;"></div>
+            <span style="font-size:0.88rem;">Ekspor laporan PDF & Excel</span>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <div style="width:8px;height:8px;border-radius:50%;background:#ff6b9d;flex-shrink:0;"></div>
+            <span style="font-size:0.88rem;">Multi-device sync</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7 reveal" style="transition-delay:0.15s">
+        <div class="dash-panel">
+          <div class="dash-topbar">
+            <div class="win-btn win-red"></div>
+            <div class="win-btn win-yellow"></div>
+            <div class="win-btn win-green"></div>
+            <span style="font-size:0.75rem;color:var(--aura-muted);margin-left:12px;font-family:var(--font-mono);">aura — dashboard.app</span>
+          </div>
+          <div class="dash-content">
+            <div class="row g-3 mb-3">
+              <div class="col-6 col-md-3">
+                <div class="kpi-card">
+                  <div class="kpi-label">REVENUE</div>
+                  <div class="kpi-value">Rp4.2M</div>
+                  <div class="kpi-change up"><i class="bi bi-arrow-up-short"></i>8.2%</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="kpi-card">
+                  <div class="kpi-label">PENGGUNA</div>
+                  <div class="kpi-value">1,284</div>
+                  <div class="kpi-change up"><i class="bi bi-arrow-up-short"></i>12%</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="kpi-card">
+                  <div class="kpi-label">KONVERSI</div>
+                  <div class="kpi-value">3.8%</div>
+                  <div class="kpi-change down"><i class="bi bi-arrow-down-short"></i>0.4%</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="kpi-card">
+                  <div class="kpi-label">CHURN</div>
+                  <div class="kpi-value">1.2%</div>
+                  <div class="kpi-change up"><i class="bi bi-arrow-down-short"></i>0.3%</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="font-size:0.8rem;font-weight:700;color:var(--aura-muted);margin-bottom:12px;letter-spacing:0.5px;">TRANSAKSI TERBARU</div>
+            <table class="aura-table">
+              <thead>
+                <tr>
+                  <th>Pengguna</th>
+                  <th>Plan</th>
+                  <th>Nilai</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><div style="font-weight:600;">Rina Wati</div><div style="font-size:0.72rem;color:var(--aura-muted);">2 menit lalu</div></td>
+                  <td>Pro</td>
+                  <td style="font-family:var(--font-mono);">Rp149k</td>
+                  <td><span class="status-badge s-active">Aktif</span></td>
+                </tr>
+                <tr>
+                  <td><div style="font-weight:600;">Dimas Arya</div><div style="font-size:0.72rem;color:var(--aura-muted);">14 menit lalu</div></td>
+                  <td>Starter</td>
+                  <td style="font-family:var(--font-mono);">Rp49k</td>
+                  <td><span class="status-badge s-pending">Pending</span></td>
+                </tr>
+                <tr>
+                  <td><div style="font-weight:600;">Sari Dewi</div><div style="font-size:0.72rem;color:var(--aura-muted);">1 jam lalu</div></td>
+                  <td>Business</td>
+                  <td style="font-family:var(--font-mono);">Rp299k</td>
+                  <td><span class="status-badge s-done">Selesai</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PRICING ── -->
+<section id="pricing">
+  <div class="container">
+    <div class="text-center mb-5 reveal">
+      <div class="section-label">Pilihan Harga</div>
+      <h2 class="section-title">Transparan, Tanpa<br>Biaya Tersembunyi</h2>
+    </div>
+    <div class="row g-4 justify-content-center">
+      <div class="col-md-4 reveal">
+        <div class="price-card">
+          <div class="plan-name">Starter</div>
+          <div class="plan-price">Rp0<span>/bln</span></div>
+          <div class="plan-desc">Cocok untuk personal & pelajar</div>
+          <div class="plan-feature"><i class="bi bi-check2"></i> 10 tugas aktif</div>
+          <div class="plan-feature"><i class="bi bi-check2"></i> 2 proyek</div>
+          <div class="plan-feature"><i class="bi bi-check2"></i> Lacak keuangan dasar</div>
+          <div class="plan-feature off"><i class="bi bi-x"></i> AI Coach</div>
+          <div class="plan-feature off"><i class="bi bi-x"></i> Ekspor laporan</div>
+          <div class="mt-4"><a href="#contact" class="btn btn-outline-aura w-100">Mulai Gratis</a></div>
+        </div>
+      </div>
+      <div class="col-md-4 reveal" style="transition-delay:0.1s">
+        <div class="price-card featured">
+          <div class="featured-badge">✦ PALING POPULER</div>
+          <div class="plan-name">Pro</div>
+          <div class="plan-price">Rp149k<span>/bln</span></div>
+          <div class="plan-desc">Untuk profesional & freelancer</div>
+          <div class="plan-feature"><i class="bi bi-check2"></i> Tugas tak terbatas</div>
+          <div class="plan-feature"><i class="bi bi-check2"></i> 20 proyek</div>
+          <div class="plan-feature"><i class="bi bi-check2"></i> Keuangan lengkap</div>
+          <div class="plan-feature"><i class="bi bi-check2"></i> AI Coach</div>
+          <div class="plan-feature"><i class="bi bi-check2"></i> Ekspor PDF & Excel</div>
+          <div class="mt-4"><a href="#contact" class="btn btn-primary-aura w-100">Coba 30 Hari</a></div>
+        </div>
+      </div>
+      <div class="col-md-4 reveal" style="transition-delay:0.2s">
+        <div class="price-card">
+          <div class="plan-name">Business</div>
+          <div class="plan-price">Rp299k<span>/bln</span></div>
+          <div class="plan-desc">Untuk tim & startup</div>
+          <div class="plan-feature"><i class="bi bi-check2"></i> Semua fitur Pro</div>
+          <div class="plan-feature"><i class="bi bi-check2"></i> Hingga 20 anggota tim</div>
+          <div class="plan-feature"><i class="bi bi-check2"></i> Dashboard tim kolaboratif</div>
+          <div class="plan-feature"><i class="bi bi-check2"></i> Priority support</div>
+          <div class="plan-feature"><i class="bi bi-check2"></i> Onboarding khusus</div>
+          <div class="mt-4"><a href="#contact" class="btn btn-outline-aura w-100">Hubungi Kami</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ── -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-wrap reveal">
+      <div class="row g-5">
+        <div class="col-lg-5">
+          <div class="section-label">Kontak</div>
+          <h2 class="section-title" style="font-size:2rem;">Ada Pertanyaan?<br>Yuk Ngobrol!</h2>
+          <p style="color:var(--aura-muted);font-size:0.9rem;margin-top:1rem;line-height:1.7;">
+            Tim kami siap membantu kamu dalam 24 jam. Atau coba demo gratis selama 30 hari tanpa kartu kredit.
+          </p>
+          <div class="d-flex flex-column gap-3 mt-4">
+            <div class="d-flex align-items-center gap-3">
+              <div class="feature-icon icon-purple" style="width:40px;height:40px;border-radius:10px;margin:0;flex-shrink:0;"><i class="bi bi-envelope"></i></div>
+              <div>
+                <div style="font-size:0.75rem;color:var(--aura-muted);">Email</div>
+                <div style="font-size:0.9rem;font-weight:600;">halo@aura.app</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+              <div class="feature-icon icon-teal" style="width:40px;height:40px;border-radius:10px;margin:0;flex-shrink:0;"><i class="bi bi-whatsapp"></i></div>
+              <div>
+                <div style="font-size:0.75rem;color:var(--aura-muted);">WhatsApp</div>
+                <div style="font-size:0.9rem;font-weight:600;">+62 812-3456-7890</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Nama Lengkap</label>
+              <input type="text" class="form-control form-control-aura" placeholder="Budi Santoso" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control form-control-aura" placeholder="budi@email.com" />
+            </div>
+            <div class="col-12">
+              <label class="form-label">Subjek</label>
+              <select class="form-control form-control-aura" id="subjectSelect">
+                <option value="">Pilih topik...</option>
+                <option>Demo Produk</option>
+                <option>Pertanyaan Harga</option>
+                <option>Dukungan Teknis</option>
+                <option>Kerjasama</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Pesan</label>
+              <textarea class="form-control form-control-aura" rows="4" placeholder="Ceritakan kebutuhanmu..."></textarea>
+            </div>
+            <div class="col-12">
+              <button class="btn btn-primary-aura w-100" id="sendBtn">
+                Kirim Pesan <i class="bi bi-send ms-1"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="container">
+    <div class="row align-items-center g-3">
+      <div class="col-md-4">
+        <div class="footer-brand">⬡ AURA</div>
+        <div style="font-size:0.8rem;color:var(--aura-muted);margin-top:4px;">Hidup lebih teratur, lebih bermakna.</div>
+      </div>
+      <div class="col-md-4 text-md-center">
+        <div class="d-flex flex-wrap gap-3 justify-content-md-center">
+          <a href="#" class="footer-link">Privasi</a>
+          <a href="#" class="footer-link">Syarat</a>
+          <a href="#" class="footer-link">Blog</a>
+          <a href="#contact" class="footer-link">Kontak</a>
+        </div>
+      </div>
+      <div class="col-md-4 d-flex gap-2 justify-content-md-end">
+        <a href="#" class="social-btn"><i class="bi bi-twitter-x"></i></a>
+        <a href="#" class="social-btn"><i class="bi bi-instagram"></i></a>
+        <a href="#" class="social-btn"><i class="bi bi-linkedin"></i></a>
+        <a href="#" class="social-btn"><i class="bi bi-github"></i></a>
+      </div>
+    </div>
+    <div style="font-size:0.78rem;color:var(--aura-muted);text-align:center;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--aura-border);">
+      © 2026 Aura Inc. Dibuat dengan ❤ di Indonesia.
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  /* THEME TOGGLE */
+  const html = document.documentElement;
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  let isDark = true;
+
+  themeToggle.addEventListener('click', () => {
+    isDark = !isDark;
+    if (isDark) {
+      html.setAttribute('data-bs-theme', 'dark');
+      document.body.style.backgroundColor = '#0b0d14';
+      document.body.style.color = '#e8eaf6';
+      themeIcon.className = 'bi bi-sun-fill';
+    } else {
+      html.setAttribute('data-bs-theme', 'light');
+      document.body.style.backgroundColor = '#f5f5f8';
+      document.body.style.color = '#1a1a2e';
+      themeIcon.className = 'bi bi-moon-fill';
+    }
+  });
+
+  /* SCROLL REVEAL */
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  /* COUNTER ANIMATION */
+  function animateCount(el, target, suffix = '', duration = 1800) {
+    let start = 0;
+    const step = target / (duration / 16);
+    const timer = setInterval(() => {
+      start += step;
+      if (start >= target) { start = target; clearInterval(timer); }
+      el.textContent = Math.floor(start).toLocaleString('id-ID') + suffix;
+    }, 16);
+  }
+
+  const statsSection = document.getElementById('stats');
+  let counted = false;
+  const statsObserver = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && !counted) {
+      counted = true;
+      animateCount(document.getElementById('c1'), 12000, '+');
+      animateCount(document.getElementById('c2'), 580000, '+');
+      animateCount(document.getElementById('c3'), 42, '+');
+      setTimeout(() => { document.getElementById('c4').textContent = '4.9★'; }, 300);
+    }
+  }, { threshold: 0.3 });
+  statsObserver.observe(statsSection);
+
+  /* TOAST */
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  /* SEND BUTTON */
+  document.getElementById('sendBtn').addEventListener('click', function() {
+    this.disabled = true;
+    this.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Mengirim...';
+    setTimeout(() => {
+      this.disabled = false;
+      this.innerHTML = 'Kirim Pesan <i class="bi bi-send ms-1"></i>';
+      showToast('Pesan berhasil dikirim! Kami akan menghubungimu dalam 24 jam.');
+    }, 1800);
+  });
+
+  /* INTERACTIVE CHART BARS */
+  document.querySelectorAll('.chart-bar').forEach(bar => {
+    bar.addEventListener('click', function() {
+      document.querySelectorAll('.chart-bar').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
